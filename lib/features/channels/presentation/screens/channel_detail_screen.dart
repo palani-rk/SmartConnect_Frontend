@@ -352,9 +352,9 @@ class _ChannelDetailScreenState extends ConsumerState<ChannelDetailScreen> {
                 subtitle: const Text('Start messaging in this channel'),
                 trailing: const Icon(Icons.arrow_forward_ios, size: 16),
                 onTap: () {
-                  // TODO: Navigate to chat screen
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Chat feature coming soon')),
+                  Navigator.pushNamed(
+                    context,
+                    '/channels/${widget.channelId}/chat',
                   );
                 },
               ),

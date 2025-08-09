@@ -66,7 +66,7 @@ Acceptance Criteria:
 - [ ] Empty state is shown when user has no channels
 
 
-### User Story 3.2: Real-Time Chat Interface
+### User Story 3.2:  Chat Interface
 **As an** organization member  
 **I want to** send and receive messages in real-time within a channel  
 **So that** I can communicate effectively with my team  
@@ -75,27 +75,89 @@ Acceptance Criteria:
 - [ ] Chat screen displays message history for selected channel
 - [ ] Messages are rendered with sender name, avatar, timestamp, and content
 - [ ] Message input field allows typing and sending messages
-- [ ] Messages appear instantly for all channel members via WebSocket
+- [ ] Messages appear instantly for all channel members via WebSocket (Will implement websocket in next phase)
 - [ ] Message bubbles are styled differently for own vs. other messages
 - [ ] Scroll to bottom functionality and auto-scroll for new messages
-- [ ] Typing indicators show when other users are composing messages
-- [ ] Message delivery status indicators (sent, delivered)
+- [ ] Refresh button to refresh the channel message list
+- [ ] Link to the chat screen from the Channel details page (placeholder already exists)
 
+**Technical Specification:**
+- Use the Data Model + Service (API calls) + State mgmt Providers (Riverpod} + Widgets + Screens pattern for this feature. Create separate folders for each module
+- The screen is only for authenticated users (No specific role checks yet)
+- Keep this extensible, as I will be adding loads of other features to this feature. This is the core of my application
+- The UX has to be extremely appealing
 
-### User Story 3.3: WebSocket Real-Time Communication
+## Enhanced WebSocket Real-Time Chat Specification
+
+Here's an enhanced version of your user story that addresses message scrolling behavior and new message indicators:
+
+### User Story 3.3: WebSocket Real-Time Chat with Smart Scrolling
 **As a** user  
-**I want to** receive messages instantly when others send them  
-**So that** conversations feel natural and immediate  
+**I want to** receive messages instantly when others send them and be notified of new messages I can't see  
+**So that** conversations feel natural and immediate while maintaining control over my reading experience
 
-**Acceptance Criteria:**
-- [ ] WebSocket connection establishes when user logs in
+### Enhanced Acceptance Criteria
+
+#### Core WebSocket Functionality
+- [ ] WebSocket channel subscription established once the user opens the chat page/widget for a channel
 - [ ] Connection status is indicated in the UI (connected/disconnected)
 - [ ] New messages are received and displayed instantly
-- [ ] Typing indicators are transmitted and received in real-time
 - [ ] Connection automatically reconnects if network is lost
-- [ ] Message delivery confirmations are handled
 - [ ] Connection is scoped to current organization
 - [ ] Proper error handling for connection failures
+
+#### Message Scrolling & Visibility Management
+
+**Auto-scroll Behavior:**
+- [ ] **Auto-scroll to bottom** when user is already at/near the bottom of the message list (within ~100px threshold)
+- [ ] **Preserve scroll position** when user has manually scrolled up to read older messages
+- [ ] **Smooth scroll animation** (300-500ms) when auto-scrolling to new messages
+
+**New Message Indicators:**
+- [ ] **"New messages" badge** appears when new messages arrive while user is scrolled up
+  - Shows count of unread messages (e.g., "3 new messages")
+  - Positioned as a floating badge above the message input area
+  - Clickable to jump to the latest message
+- [ ] **Visual separator line** with "New" label appears above the first unread message
+- [ ] **Subtle highlight/animation** on newly received messages (fade-in effect)
+
+**User Control:**
+- [ ] **"Jump to bottom" button** always visible when scrolled up from bottom
+  - Shows message count badge if there are unread messages
+  - Smooth scroll animation when clicked
+- [ ] **"Mark as read" behavior** when user scrolls to bottom manually
+- [ ] **Keyboard shortcuts** (e.g., End key) to quickly jump to latest message
+
+**Mobile Considerations:**
+- [ ] **Touch-friendly scroll indicators** with appropriate touch targets (44px minimum)
+- [ ] **Pull-to-refresh** gesture disabled in message area to prevent conflicts
+- [ ] **Momentum scrolling** preserved on iOS devices
+
+### Implementation Notes
+
+**Scroll Position Detection:**
+```
+isNearBottom = (scrollTop + clientHeight) >= (scrollHeight - threshold)
+threshold = 100px // Adjust based on your design
+```
+
+**Badge Content Examples:**
+- "1 new message"
+- "5 new messages"  
+- "New messages ↓"
+- Simply a dot indicator for minimal UI
+
+**Animation Suggestions:**
+- **New message**: Gentle fade-in with slight slide-up motion
+- **Scroll to bottom**: Smooth easing (ease-out) over 400ms
+- **Badge appearance**: Scale-in animation with bounce effect
+
+### Edge Cases to Consider
+- [ ] Handle rapid message influx (batch updates vs individual animations)
+- [ ] Behavior when multiple users type simultaneously
+- [ ] Message ordering with potential network delays
+- [ ] Handling of edited/deleted messages in scroll context
+- [ ] Behavior when switching between channels/conversations
 
 
 ### User Story 3.4: Message State Management
