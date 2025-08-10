@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/websocket/websocket_provider.dart';
+import '../../../../core/websocket/websocket_service.dart';
 import '../../../channels/presentation/providers/channel_provider.dart';
 import '../providers/messaging_provider.dart';
 import '../widgets/message_input.dart' as widgets;
@@ -27,12 +29,38 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     });
   }
 
+  void _showConnectionError() {
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('Connection lost. Retrying...'),
+          action: SnackBarAction(
+            label: 'Retry',
+            onPressed: () {
+              ref.read(webSocketServiceProvider).connect();
+            },
+          ),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     
     final channelDetailAsync = ref.watch(channelDetailNotifierProvider);
+    final connectionStatus = ref.watch(currentWebSocketStatusProvider);
+
+    // Listen for connection status changes and show error notifications
+    ref.listen(currentWebSocketStatusProvider, (previous, next) {
+      if (previous != WebSocketConnectionStatus.error && 
+          next == WebSocketConnectionStatus.error) {
+        _showConnectionError();
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
@@ -62,6 +90,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
         ),
         centerTitle: false,
         actions: [
+          _buildConnectionStatusIndicator(connectionStatus, colorScheme),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh messages',
@@ -254,6 +283,70 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildConnectionStatusIndicator(
+    WebSocketConnectionStatus connectionStatus,
+    ColorScheme colorScheme,
+  ) {
+    Color statusColor;
+    IconData statusIcon;
+    String tooltip;
+
+    switch (connectionStatus) {
+      case WebSocketConnectionStatus.connected:
+        statusColor = Colors.green;
+        statusIcon = Icons.circle;
+        tooltip = 'Connected - Real-time messaging active';
+        break;
+      case WebSocketConnectionStatus.connecting:
+        statusColor = Colors.orange;
+        statusIcon = Icons.sync;
+        tooltip = 'Connecting...';
+        break;
+      case WebSocketConnectionStatus.reconnecting:
+        statusColor = Colors.amber;
+        statusIcon = Icons.sync;
+        tooltip = 'Reconnecting...';
+        break;
+      case WebSocketConnectionStatus.disconnected:
+        statusColor = Colors.grey;
+        statusIcon = Icons.circle_outlined;
+        tooltip = 'Disconnected - Messages may not update in real-time';
+        break;
+      case WebSocketConnectionStatus.error:
+        statusColor = Colors.red;
+        statusIcon = Icons.error_outline;
+        tooltip = 'Connection error - Check your internet connection';
+        break;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 8.0),
+      child: IconButton(
+        onPressed: connectionStatus != WebSocketConnectionStatus.connected
+            ? () {
+                ref.read(webSocketServiceProvider).connect();
+              }
+            : null,
+        tooltip: tooltip,
+        icon: connectionStatus == WebSocketConnectionStatus.connecting ||
+                connectionStatus == WebSocketConnectionStatus.reconnecting
+            ? SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(statusColor),
+                ),
+              )
+            : Icon(
+                statusIcon,
+                color: statusColor,
+                size: 16,
+              ),
+      ),
     );
   }
 

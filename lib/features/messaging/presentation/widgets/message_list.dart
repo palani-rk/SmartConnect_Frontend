@@ -20,26 +20,66 @@ class MessageList extends ConsumerStatefulWidget {
 
 class _MessageListState extends ConsumerState<MessageList> {
   late final ScrollController _scrollController;
+  int _unreadMessageCount = 0;
+  bool _userScrolledUp = false;
 
   @override
   void initState() {
     super.initState();
     _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _scrollToBottom() {
+  void _onScroll() {
+    final isNearBottom = _isNearBottom();
+    _userScrolledUp = !isNearBottom;
+    
+    if (isNearBottom && _unreadMessageCount > 0) {
+      setState(() {
+        _unreadMessageCount = 0;
+      });
+    }
+  }
+
+  bool _isNearBottom() {
+    if (!_scrollController.hasClients) return false;
+    const threshold = 100.0;
+    return _scrollController.offset <= threshold;
+  }
+
+  void _scrollToBottom({bool animate = true}) {
     if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        0,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
+      if (animate) {
+        _scrollController.animateTo(
+          0,
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _scrollController.jumpTo(0);
+      }
+      setState(() {
+        _unreadMessageCount = 0;
+      });
+    }
+  }
+
+  void _handleNewMessage() {
+    if (_userScrolledUp) {
+      setState(() {
+        _unreadMessageCount++;
+      });
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _scrollToBottom();
+      });
     }
   }
 
@@ -56,6 +96,19 @@ class _MessageListState extends ConsumerState<MessageList> {
         }
       },
     );
+
+    // Listen for new messages and handle scroll behavior
+    ref.listen(channelMessagesProvider(widget.channelId), (previous, next) {
+      if (previous != null && next.hasValue && previous.hasValue) {
+        final previousMessages = previous.value ?? [];
+        final currentMessages = next.value ?? [];
+        
+        if (currentMessages.length > previousMessages.length) {
+          // New message arrived
+          _handleNewMessage();
+        }
+      }
+    });
 
     return messagesAsync.when(
       data: (messages) {
@@ -201,8 +254,8 @@ class _MessageListState extends ConsumerState<MessageList> {
     return AnimatedBuilder(
       animation: _scrollController,
       builder: (context, child) {
-        final showButton = _scrollController.hasClients && 
-            _scrollController.offset > 100;
+        final showButton = (_scrollController.hasClients && 
+            _scrollController.offset > 100) || _unreadMessageCount > 0;
 
         return AnimatedSlide(
           duration: const Duration(milliseconds: 200),
@@ -212,10 +265,18 @@ class _MessageListState extends ConsumerState<MessageList> {
             opacity: showButton ? 1.0 : 0.0,
             child: Container(
               margin: const EdgeInsets.all(16),
-              child: FloatingActionButton.small(
-                onPressed: _scrollToBottom,
-                child: const Icon(Icons.keyboard_arrow_down),
-              ),
+              child: _unreadMessageCount > 0
+                  ? FloatingActionButton.extended(
+                      onPressed: () => _scrollToBottom(),
+                      icon: const Icon(Icons.keyboard_arrow_down),
+                      label: Text('$_unreadMessageCount new message${_unreadMessageCount == 1 ? '' : 's'}'),
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    )
+                  : FloatingActionButton.small(
+                      onPressed: () => _scrollToBottom(),
+                      child: const Icon(Icons.keyboard_arrow_down),
+                    ),
             ),
           ),
         );
