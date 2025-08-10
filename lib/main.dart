@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/themes/app_theme.dart';
+import 'core/websocket/websocket_provider.dart';
 import 'features/auth/domain/entities/auth_state_entity.dart';
 import 'features/auth/presentation/providers/auth_provider.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
@@ -49,6 +50,9 @@ class AuthWrapper extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authNotifierProvider);
+    
+    // Initialize WebSocket provider (this will trigger auto-connect when authenticated)
+    ref.watch(webSocketServiceProvider);
 
     return authState.when(
       loading: () => const SplashScreen(),

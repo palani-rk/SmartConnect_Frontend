@@ -1,0 +1,12 @@
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkNzY4M2YxOS1mZjc2LTQyZmYtOTM3Zi02OTA2YmI1NDgxM2YiLCJlbWFpbCI6ImFkbWluQHRlc3Qtb3JnLWJldGEuY29tIiwicm9sZSI6Im9yZ19hZG1pbiIsIm9yZ2FuaXphdGlvbklkIjoiZGU2MWNhOTAtMjg2OC00ZDg3LWFiNTgtMDBlOGRjMDNiYmU2IiwiYXVkIjoidGVzdC1vcmctYmV0YSIsImlhdCI6MTc1NDgzMDY2MywiZXhwIjoxNzU0ODMxNTYzfQ.McKIjy9BHqOhGzxWazkRvYrAebU1suiJMfMwT2OBuj4",
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkNzY4M2YxOS1mZjc2LTQyZmYtOTM3Zi02OTA2YmI1NDgxM2YiLCJlbWFpbCI6ImFkbWluQHRlc3Qtb3JnLWJldGEuY29tIiwicm9sZSI6Im9yZ19hZG1pbiIsIm9yZ2FuaXphdGlvbklkIjoiZGU2MWNhOTAtMjg2OC00ZDg3LWFiNTgtMDBlOGRjMDNiYmU2IiwiYXVkIjoidGVzdC1vcmctYmV0YSIsImp0aSI6ImNhMTdiNWFjLTNhMGUtNDYxYy04ZDNlLTExNjMzM2U2ODM4NiIsImlhdCI6MTc1NDgzMDY2MywiZXhwIjoxNzU1NDM1NDYzfQ.OxMRRTej5quE2nnURI6lj-t_suhnXjYnEnM4caKXKD4",
+  "user": {
+    "id": "d7683f19-ff76-42ff-937f-6906bb54813f",
+    "email": "admin@test-org-beta.com",
+    "firstName": "Beta",
+    "lastName": "Admin",
+    "role": "org_admin",
+    "organizationId": "de61ca90-2868-4d87-ab58-00e8dc03bbe6"
+  }
+}
