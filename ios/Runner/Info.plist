@@ -45,5 +45,13 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	
+	<!-- Voice Recording Permissions -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>SmartConnect needs microphone access to record voice messages</string>
+	
+	<!-- Speech Recognition Permission -->
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>SmartConnect uses speech recognition to convert your voice messages to text</string>
 </dict>
 </plist>

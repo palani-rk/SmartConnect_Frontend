@@ -6,7 +6,7 @@ part of 'messaging_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$channelMessagesHash() => r'8326ce51ebdc24d16ef0d50663b3893adeb075d3';
+String _$channelMessagesHash() => r'83a24b879ffc9ec9292f25a678413d3400b632ea';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -170,7 +170,7 @@ class _ChannelMessagesProviderElement
   String get channelId => (origin as ChannelMessagesProvider).channelId;
 }
 
-String _$messageSenderHash() => r'e39886f2bd5ac464f8b11a26006eecaccb5da2d6';
+String _$messageSenderHash() => r'80f17614b0dfbc761e26504d91e9b5a23e474e30';
 
 /// See also [MessageSender].
 @ProviderFor(MessageSender)

@@ -1342,6 +1342,26 @@
             }
           },
           {
+            "name": "reactionsLimit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of reactions per message when includeReactions=true (default: 5, max: 10)",
+            "schema": {
+              "example": 5,
+              "type": "number"
+            }
+          },
+          {
+            "name": "includeReactions",
+            "required": false,
+            "in": "query",
+            "description": "Include reaction data with messages (default: false)",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
             "name": "limit",
             "required": false,
             "in": "query",
@@ -1394,6 +1414,350 @@
         "summary": "Get channel messages",
         "tags": [
           "Channel Messages"
+        ]
+      }
+    },
+    "/api/channels/{id}/messages/{messageId}": {
+      "get": {
+        "description": "Get a specific message from a channel (Channel members only)",
+        "operationId": "ChannelMessageController_getMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Channel UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Message UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reactionsLimit",
+            "required": false,
+            "in": "query",
+            "description": "Maximum number of reactions when includeReactions=true (default: 10, max: 10)",
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "includeReactions",
+            "required": false,
+            "in": "query",
+            "description": "Include reaction data with the message (default: false)",
+            "schema": {
+              "example": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Message retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Channel membership required"
+          },
+          "404": {
+            "description": "Channel or message not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get single channel message",
+        "tags": [
+          "Channel Messages"
+        ]
+      }
+    },
+    "/api/channels/{channelId}/messages/{messageId}/reactions": {
+      "post": {
+        "description": "Add a reaction to a message (Channel members only)",
+        "operationId": "MessageReactionsController_addReaction",
+        "parameters": [
+          {
+            "name": "channelId",
+            "required": true,
+            "in": "path",
+            "description": "Channel UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Message UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReactionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reaction added successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data or reaction type"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied to this channel"
+          },
+          "404": {
+            "description": "Channel or message not found"
+          },
+          "409": {
+            "description": "You have already reacted with this reaction type"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add reaction to message",
+        "tags": [
+          "Message Reactions"
+        ]
+      },
+      "get": {
+        "description": "Get all reactions for a message with counts and user's reaction status",
+        "operationId": "MessageReactionsController_getMessageReactions",
+        "parameters": [
+          {
+            "name": "channelId",
+            "required": true,
+            "in": "path",
+            "description": "Channel UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Message UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Message reactions retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageReactionsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied to this channel"
+          },
+          "404": {
+            "description": "Channel or message not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get message reactions",
+        "tags": [
+          "Message Reactions"
+        ]
+      }
+    },
+    "/api/channels/{channelId}/messages/{messageId}/reactions/{reactionType}": {
+      "delete": {
+        "description": "Remove a specific reaction type from a message (Channel members only)",
+        "operationId": "MessageReactionsController_removeReaction",
+        "parameters": [
+          {
+            "name": "channelId",
+            "required": true,
+            "in": "path",
+            "description": "Channel UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Message UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reactionType",
+            "required": true,
+            "in": "path",
+            "description": "Type of reaction to remove",
+            "schema": {
+              "$ref": "#/components/schemas/ReactionType"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Reaction removed successfully"
+          },
+          "400": {
+            "description": "Invalid reaction type"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied to this channel"
+          },
+          "404": {
+            "description": "Channel, message, or reaction not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove reaction from message",
+        "tags": [
+          "Message Reactions"
+        ]
+      }
+    },
+    "/api/channels/{channelId}/messages/{messageId}/reactions/{reactionType}/users": {
+      "get": {
+        "description": "Get list of users who reacted to a message with a specific reaction type",
+        "operationId": "MessageReactionsController_getReactionUsers",
+        "parameters": [
+          {
+            "name": "channelId",
+            "required": true,
+            "in": "path",
+            "description": "Channel UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "messageId",
+            "required": true,
+            "in": "path",
+            "description": "Message UUID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "reactionType",
+            "required": true,
+            "in": "path",
+            "description": "Type of reaction to get users for",
+            "schema": {
+              "$ref": "#/components/schemas/ReactionType"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reaction users retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactionUsersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid reaction type"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Access denied to this channel"
+          },
+          "404": {
+            "description": "Channel or message not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get users who reacted with specific type",
+        "tags": [
+          "Message Reactions"
         ]
       }
     }
@@ -2284,6 +2648,74 @@
           "email"
         ]
       },
+      "ReactionType": {
+        "type": "string",
+        "enum": [
+          "like",
+          "love",
+          "laugh",
+          "wow",
+          "sad",
+          "angry"
+        ],
+        "description": "Type of reaction"
+      },
+      "ReactionSummaryDto": {
+        "type": "object",
+        "properties": {
+          "reactionType": {
+            "description": "Type of reaction",
+            "example": "like",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReactionType"
+              }
+            ]
+          },
+          "count": {
+            "type": "number",
+            "description": "Count of users who reacted with this type",
+            "example": 5
+          },
+          "hasReacted": {
+            "type": "boolean",
+            "description": "Whether the current user has this reaction",
+            "example": true
+          }
+        },
+        "required": [
+          "reactionType",
+          "count",
+          "hasReacted"
+        ]
+      },
+      "MessageReactionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "description": "Message ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "reactions": {
+            "description": "Summary of reactions by type",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReactionSummaryDto"
+            }
+          },
+          "totalReactions": {
+            "type": "number",
+            "description": "Total count of all reactions",
+            "example": 12
+          }
+        },
+        "required": [
+          "messageId",
+          "reactions",
+          "totalReactions"
+        ]
+      },
       "MessageResponseDto": {
         "type": "object",
         "properties": {
@@ -2318,6 +2750,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/MessageUserDto"
+              }
+            ]
+          },
+          "reactions": {
+            "description": "Message reactions summary (only when includeReactions=true)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MessageReactionsResponseDto"
               }
             ]
           }
@@ -2374,6 +2814,142 @@
           "limit",
           "totalPages",
           "hasMore"
+        ]
+      },
+      "CreateReactionDto": {
+        "type": "object",
+        "properties": {
+          "reactionType": {
+            "description": "Type of reaction",
+            "example": "like",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReactionType"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reactionType"
+        ]
+      },
+      "ReactionUserDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "User ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "firstName": {
+            "type": "string",
+            "description": "User first name",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "description": "User last name",
+            "example": "Doe"
+          },
+          "email": {
+            "type": "string",
+            "description": "User email",
+            "example": "john.doe@example.com"
+          }
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "email"
+        ]
+      },
+      "ReactionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Reaction ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "messageId": {
+            "type": "string",
+            "description": "Message ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "userId": {
+            "type": "string",
+            "description": "User ID who reacted",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "reactionType": {
+            "description": "Type of reaction",
+            "example": "like",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReactionType"
+              }
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Reaction creation date",
+            "example": "2024-01-15T10:30:00Z"
+          },
+          "user": {
+            "description": "User details who reacted",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReactionUserDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "messageId",
+          "userId",
+          "reactionType",
+          "createdAt",
+          "user"
+        ]
+      },
+      "ReactionUsersResponseDto": {
+        "type": "object",
+        "properties": {
+          "reactionType": {
+            "description": "Type of reaction",
+            "example": "like",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReactionType"
+              }
+            ]
+          },
+          "messageId": {
+            "type": "string",
+            "description": "Message ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "users": {
+            "description": "Users who reacted with this type",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReactionUserDto"
+            }
+          },
+          "count": {
+            "type": "number",
+            "description": "Total count of users with this reaction",
+            "example": 5
+          }
+        },
+        "required": [
+          "reactionType",
+          "messageId",
+          "users",
+          "count"
         ]
       }
     }
