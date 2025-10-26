@@ -1,0 +1,7 @@
+# Build configuration for build_runner
+targets:
+  $default:
+    sources:
+      # Exclude OpenAPI generated packages from main build
+      exclude:
+        - lib/features/questionnaire/data/openapi_generated/**
